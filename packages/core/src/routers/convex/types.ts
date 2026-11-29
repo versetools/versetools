@@ -221,7 +221,7 @@ type PrefixPathOptions = {
 };
 
 export type HttpRouteBuilderOptions<ExtraConfig extends Record<string, any>> = {
-	method: RoutableMethod | RoutableMethod[];
+	method: RoutableMethod | readonly RoutableMethod[];
 } & {
 	[
 		key in keyof ExtraConfig as key extends "pathType" | "path" | "method" ? never : key
