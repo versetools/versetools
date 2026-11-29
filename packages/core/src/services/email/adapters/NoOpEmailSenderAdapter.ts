@@ -7,7 +7,7 @@ import type {
 } from "./EmailSenderAdapterInterface";
 import type { EmailTemplate } from "../EmailTemplate";
 
-export default class NoOpEmailSenderAdapter implements EmailSenderAdapterInterface {
+export class NoOpEmailSenderAdapter implements EmailSenderAdapterInterface {
 	async sendEmail(_addresses: SendEmailAddresses, _template: EmailTemplate<any>) {
 		return NONE;
 	}

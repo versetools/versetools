@@ -1,8 +1,8 @@
 import { bind } from "haywire";
 
-import NoOpEmailSenderAdapter from "../../services/email/adapters/NoOpEmailSenderAdapter";
-import SESEmailSenderAdapter from "../../services/email/adapters/SESEmailSenderAdapter";
-import EmailService from "../../services/email/EmailService";
+import { NoOpEmailSenderAdapter } from "../../services/email/adapters/NoOpEmailSenderAdapter";
+import { SESEmailSenderAdapter } from "../../services/email/adapters/SESEmailSenderAdapter";
+import { EmailService } from "../../services/email/EmailService";
 import { sesClientId } from "../ids/aws";
 import { emailSenderAdapterId } from "../ids/email";
 

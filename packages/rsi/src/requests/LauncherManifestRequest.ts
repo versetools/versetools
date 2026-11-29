@@ -3,7 +3,7 @@ import type {
 	HttpRequestInterface
 } from "@versetools/core/requests/HttpRequestInterface";
 
-export default class LauncherManifestRequest implements HttpRequestInterface {
+export class LauncherManifestRequest implements HttpRequestInterface {
 	public readonly name = "LAUNCHER_MANIFEST";
 
 	declare readonly decodedType: {

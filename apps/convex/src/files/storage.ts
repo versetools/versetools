@@ -1,5 +1,5 @@
 import { ok, type Ok } from "@l3dev/result";
-import FileStorageService from "@versetools/core/services/files/FileStorageService";
+import { FileStorageService } from "@versetools/core/services/files/FileStorageService";
 import { v } from "convex/values";
 
 import type { Id } from "$convex/_generated/dataModel";

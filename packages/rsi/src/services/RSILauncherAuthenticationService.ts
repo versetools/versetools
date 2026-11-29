@@ -1,12 +1,11 @@
 import { ok } from "@l3dev/result";
 import { ResultError } from "@versetools/core/errors";
-import FetchClient from "@versetools/core/requests/FetchClient";
+import { FetchClient } from "@versetools/core/requests/FetchClient";
 
-import LauncherManifestRequest from "../requests/LauncherManifestRequest";
-import type { SigninRequestParams } from "../requests/SigninRequest";
-import SigninRequest from "../requests/SigninRequest";
+import { LauncherManifestRequest } from "../requests/LauncherManifestRequest";
+import { SigninRequest, type SigninRequestParams } from "../requests/SigninRequest";
 
-export default class RSILauncherAuthenticationService {
+export class RSILauncherAuthenticationService {
 	private readonly rsi: FetchClient;
 
 	constructor() {

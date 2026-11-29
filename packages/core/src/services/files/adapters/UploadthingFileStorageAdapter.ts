@@ -1,10 +1,10 @@
 import { err, ok } from "@l3dev/result";
 
 import type { FileStorageAdapterInterface } from "./FileStorageAdapterInterface";
-import FetchClient from "../../../requests/FetchClient";
-import DeleteFilesRequest from "../../../requests/files/uploadthing/DeleteFilesRequest";
+import { FetchClient } from "../../../requests/FetchClient";
+import { DeleteFilesRequest } from "../../../requests/files/uploadthing/DeleteFilesRequest";
 
-export default class UploadthingFileStorageAdapter implements FileStorageAdapterInterface {
+export class UploadthingFileStorageAdapter implements FileStorageAdapterInterface {
 	private readonly api: FetchClient;
 
 	constructor(

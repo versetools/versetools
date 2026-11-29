@@ -7,7 +7,7 @@ export type SigninRequestParams = {
 	deviceId?: string;
 };
 
-export default class SigninRequest extends RSIRequest {
+export class SigninRequest extends RSIRequest {
 	public readonly name = "LAUNCHER_SIGNIN";
 
 	declare readonly decodedType: {

@@ -1,6 +1,6 @@
 import type { HttpRequestContract, HttpRequestInterface } from "../../HttpRequestInterface";
 
-export default class DeleteFilesRequest implements HttpRequestInterface {
+export class DeleteFilesRequest implements HttpRequestInterface {
 	public readonly name = "UPLOADTHING_DELETE_FILES";
 
 	declare readonly decodedType:

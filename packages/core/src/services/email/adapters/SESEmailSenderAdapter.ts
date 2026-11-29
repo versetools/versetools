@@ -14,7 +14,7 @@ import type {
 } from "./EmailSenderAdapterInterface";
 import type { EmailTemplate } from "../EmailTemplate";
 
-export default class SESEmailSenderAdapter implements EmailSenderAdapterInterface {
+export class SESEmailSenderAdapter implements EmailSenderAdapterInterface {
 	constructor(private readonly client: SESv2Client) {}
 
 	sendEmail(addresses: SendEmailAddresses, template: EmailTemplate<any>) {

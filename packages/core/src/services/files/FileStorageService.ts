@@ -2,7 +2,7 @@ import { ResultError } from "@versetools/core/errors";
 
 import type { FileStorageAdapterInterface } from "./adapters/FileStorageAdapterInterface";
 
-export default class FileStorageService {
+export class FileStorageService {
 	constructor(protected readonly adapter: FileStorageAdapterInterface) {}
 
 	urlFromKey(key: string) {

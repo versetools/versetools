@@ -5,7 +5,7 @@ import {
 } from "./adapters/EmailSenderAdapterInterface";
 import type { EmailTemplate } from "./EmailTemplate";
 
-export default class EmailService {
+export class EmailService {
 	constructor(private sender: EmailSenderAdapterInterface) {}
 
 	sendEmail(addresses: SendEmailAddresses, template: EmailTemplate<any>) {

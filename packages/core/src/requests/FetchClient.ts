@@ -4,7 +4,7 @@ import * as YAML from "yaml";
 
 import type { HttpRequestInterface } from "./HttpRequestInterface";
 
-export default class FetchClient {
+export class FetchClient {
 	constructor(
 		protected readonly baseUrl: string | URL,
 		protected readonly headers: HeadersInit = {}
