@@ -213,16 +213,16 @@ export type RunnerHttpRouteHandler<DataModel extends GenericDataModel> = (
 type ExactPathOptions = {
 	pathType: "exact";
 	path: string;
-	method: RoutableMethod;
 };
 
 type PrefixPathOptions = {
 	pathType: "prefix";
 	prefix: string;
-	method: RoutableMethod;
 };
 
 export type HttpRouteBuilderOptions<ExtraConfig extends Record<string, any>> = {
+	method: RoutableMethod | RoutableMethod[];
+} & {
 	[
 		key in keyof ExtraConfig as key extends "pathType" | "path" | "method" ? never : key
 	]: ExtraConfig[key];

@@ -307,7 +307,7 @@ export function createRegistration<
 }
 
 export function createHttpRegistration(params: HttpRegistrationParams) {
-	const { pathType, path, prefix: pathPrefix, method, ...extra } = params.options;
+	const { pathType, path, prefix: pathPrefix, method: methods, ...extra } = params.options;
 
 	const middlewarePipeline = params.router[unsafeMiddlewarePipeline];
 	for (const middleware of middlewarePipeline) {
@@ -358,15 +358,17 @@ export function createHttpRegistration(params: HttpRegistrationParams) {
 		return await params.handler(...handlerDependencies);
 	});
 
-	params.http.route({
-		method,
-		handler,
-		...(pathType === "exact"
-			? {
-					path
-				}
-			: {
-					pathPrefix
-				})
-	});
+	for (const method of Array.isArray(methods) ? methods : [methods]) {
+		params.http.route({
+			method,
+			handler,
+			...(pathType === "exact"
+				? {
+						path
+					}
+				: {
+						pathPrefix
+					})
+		});
+	}
 }
