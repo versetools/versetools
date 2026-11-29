@@ -1,6 +1,6 @@
 import type { Binding, Container, GenericHaywireId, OutputHaywireId } from "haywire";
 
-import { genericArgsId, genericCtxId } from "./ids";
+import { genericArgsId, genericCtxId, httpRequestId } from "./ids";
 import { containerSupplierId } from "../../config/bindings/haywire";
 import { ServerConfigurationError } from "../../errors";
 import type {
@@ -50,18 +50,23 @@ export function buildContainer(
 			customMetadata: RequestCustomMetadata;
 			[unsafeCurrentContainerSymbol]?: Container<any>;
 		};
-		args: object;
+		args?: object;
+		request?: Request;
 	}
 ) {
 	const ctx = instances.ctx;
 
 	let container: Container<any>;
 	try {
-		container = containerFactory
+		containerFactory = containerFactory
 			.bindInstance(genericCtxId, ctx)
-			.bindInstance(genericArgsId, instances.args)
-			.bindInstance(containerSupplierId, () => container)
-			.toContainer();
+			.bindInstance(genericArgsId, instances.args ?? {});
+
+		if (instances.request) {
+			containerFactory = containerFactory.bindInstance(httpRequestId, instances.request);
+		}
+
+		container = containerFactory.bindInstance(containerSupplierId, () => container).toContainer();
 	} catch (e) {
 		throw new ServerConfigurationError({
 			message: "Failed to create Haywire container",
@@ -85,13 +90,14 @@ export function acquireContainer(
 	ctx: GenericCtx<any> & {
 		customMetadata: RequestCustomMetadata;
 		[unsafeCurrentContainerSymbol]?: Container<any>;
-	}
+	},
+	request?: Request
 ) {
 	const container = ctx[unsafeCurrentContainerSymbol];
 	if (container) return container;
 
 	return buildContainer(containerFactory, {
 		ctx,
-		args: {}
+		request
 	});
 }

@@ -1,13 +1,15 @@
-import type { FunctionType, FunctionVisibility, GenericDataModel } from "convex/server";
+import type { FunctionType, FunctionVisibility, GenericDataModel, HttpRouter } from "convex/server";
 import type { PropertyValidators } from "convex/values";
 import type { EmptyObject } from "convex-helpers";
 import { createContainerFactory } from "haywire";
 
 import { acquireContainer, type BuiltContainerFromModule } from "./container";
+import { HttpRouteBuilder } from "./HttpRouteBuilder";
 import { MiddlewareBuilder } from "./MiddlewareBuilder";
 import { RouteBuilder, type RouteBuilderOptions } from "./RouteBuilder";
 import { unsafeMiddlewarePipeline, unsafeRouterModule, type middlewareArgsType } from "./symbols";
-import type { Middleware, MiddlewareBuilderOptions } from "./types";
+import type { HttpRouteBuilderOptions, Middleware, MiddlewareBuilderOptions } from "./types";
+import { ServerConfigurationError } from "../../errors";
 import type { HaywireGenericContainerFactory, HaywireGenericModule } from "../../haywire-types";
 import type { GenericCtx } from "../../helpers";
 
@@ -24,7 +26,8 @@ export class ConvexRouter<
 
 	private constructor(
 		module: Module,
-		middlewarePipeline: Middleware<DataModel, any, any, any, any, any>[]
+		middlewarePipeline: Middleware<DataModel, any, any, any, any, any>[],
+		private readonly middlewareIds = new Set<string>()
 	) {
 		this[unsafeRouterModule] = module;
 		this[unsafeMiddlewarePipeline] = middlewarePipeline;
@@ -68,6 +71,17 @@ export class ConvexRouter<
 		return this.route("action", "internal", options);
 	}
 
+	public httpRoute<Options extends HttpRouteBuilderOptions<RouteConfig>>(
+		http: HttpRouter,
+		options: Options
+	) {
+		return new HttpRouteBuilder<
+			DataModel,
+			ConvexRouter<DataModel, Module, RouteConfig, MiddlewareArgs>,
+			Options
+		>(http, this, options);
+	}
+
 	public withMiddleware<
 		ArgsValidator extends PropertyValidators | void,
 		InputModule extends HaywireGenericModule,
@@ -84,15 +98,33 @@ export class ConvexRouter<
 			Config
 		>
 	) {
+		const pipeline = this[unsafeMiddlewarePipeline];
+
+		let middlewareId = middleware.id;
+		if (!middlewareId) {
+			middlewareId = `middleware:${pipeline.length + 1}`;
+			(middleware.id as string) = middlewareId;
+		}
+
+		if (this.middlewareIds.has(middlewareId)) {
+			throw new ServerConfigurationError({
+				message: `Duplicate middleware with id "${middlewareId}"`,
+				middlewareId
+			});
+		}
+
+		this.middlewareIds.add(middlewareId);
+
 		return new ConvexRouter<
 			DataModel,
 			ModifiedModule,
 			RouteConfig & (Config extends EmptyObject ? {} : Config),
 			MiddlewareArgs & (ArgsValidator extends PropertyValidators ? ArgsValidator : {})
-		>(this[unsafeRouterModule] as unknown as ModifiedModule, [
-			...this[unsafeMiddlewarePipeline],
-			middleware
-		]);
+		>(
+			this[unsafeRouterModule] as unknown as ModifiedModule,
+			[...pipeline, middleware],
+			this.middlewareIds
+		);
 	}
 
 	public createMiddleware<Options extends MiddlewareBuilderOptions>(options: Options) {

@@ -13,12 +13,13 @@ declare module "@versetools/core/routers" {
 
 export const secretKeyMiddleware = router
 	.createMiddleware({
+		id: "secret-key",
 		args: {
 			secret: v.string()
 		}
 	})
 	.setConfig<{ secretRequired?: boolean }>()
-	.withAddBindings((module, ctx, args) => {
+	.withModule((module, ctx, args) => {
 		const { secretRequired = true } = ctx.middlewareConfig;
 		const valid = args.secret === env.CONVEX_SECRET && !!env.CONVEX_SECRET;
 		if (secretRequired && !valid) {
@@ -29,4 +30,5 @@ export const secretKeyMiddleware = router
 
 		ctx.customMetadata.validSecret = valid;
 		return module;
-	});
+	})
+	.withoutHandler();

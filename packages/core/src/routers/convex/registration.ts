@@ -1,5 +1,6 @@
 import {
 	actionGeneric,
+	httpActionGeneric,
 	internalActionGeneric,
 	internalMutationGeneric,
 	internalQueryGeneric,
@@ -7,9 +8,12 @@ import {
 	queryGeneric,
 	type DefaultFunctionArgs,
 	type FunctionType,
-	type FunctionVisibility
+	type FunctionVisibility,
+	type GenericActionCtx,
+	type HttpRouter
 } from "convex/server";
 import {
+	asObjectValidator,
 	ConvexError,
 	type PropertyValidators,
 	type Validator,
@@ -19,17 +23,25 @@ import {
 import { pick } from "convex-helpers";
 import type { Registration } from "convex-helpers/server/customFunctions";
 import { zodOutputToConvex, zodToConvexFields } from "convex-helpers/server/zod4";
-import { addFieldsToValidator } from "convex-helpers/validators";
-import { createContainerFactory, type GenericHaywireId } from "haywire";
+import { addFieldsToValidator, validate } from "convex-helpers/validators";
+import { createContainerFactory, type Container, type GenericHaywireId } from "haywire";
 import * as z from "zod/v4";
 import * as zCore from "zod/v4/core";
 
 import { buildContainer, resolveDependencies } from "./container";
 import type { ConvexRouter } from "./ConvexRouter";
 import { unsafeMiddlewarePipeline, unsafeRouterModule } from "./symbols";
-import type { RouteBuilderOptions, ZodFields } from "./types";
+import type {
+	HttpRouteBuilderOptions,
+	Middleware,
+	MiddlewareCtx,
+	RouteBuilderOptions,
+	ZodFields
+} from "./types";
+import { ServerConfigurationError } from "../../errors";
 import type { HaywireGenericModule } from "../../haywire-types";
 import type { GenericCtx } from "../../helpers";
+import type { MaybePromise } from "../../utility-types";
 import type { RequestCustomMetadata } from "../types";
 
 type GenericBuilder<
@@ -52,6 +64,19 @@ type RegistrationParams = {
 	options: RouteBuilderOptions<any>;
 };
 
+type HttpRegistrationParams = {
+	http: HttpRouter;
+	router: ConvexRouter<any, any>;
+	dependencyIds: readonly GenericHaywireId[];
+	handler: (...args: any) => MaybePromise<Response>;
+	options: HttpRouteBuilderOptions<any>;
+};
+
+type MiddlewareWithArgs = { middleware: Middleware<any, any, any, any, any, any>; args: object };
+type MiddlewareWithDeps = MiddlewareWithArgs & {
+	dependencies: unknown[] | null;
+};
+
 function isObjectEmpty(obj: object) {
 	for (const prop in obj) {
 		if (Object.hasOwn(obj, prop)) {
@@ -60,6 +85,75 @@ function isObjectEmpty(obj: object) {
 	}
 
 	return true;
+}
+
+function createContexts(rawCtx: GenericCtx<any>, extra: Record<string, any>) {
+	const ctx = rawCtx as GenericCtx<any> & { customMetadata: RequestCustomMetadata };
+	ctx.customMetadata = {};
+
+	const middlewareCtx = {
+		...ctx,
+		middlewareConfig: extra
+	} as MiddlewareCtx<any, any>;
+
+	return { ctx, middlewareCtx };
+}
+
+async function createFactoryWithMiddleware(
+	containerModule: HaywireGenericModule,
+	ctx: MiddlewareCtx<any, any>,
+	middlewareWithArgs: MiddlewareWithArgs[]
+) {
+	for (const { middleware, args: middlewareArgs } of middlewareWithArgs) {
+		if (!middleware.modifyModule) continue;
+
+		containerModule = await middleware.modifyModule(containerModule, ctx, middlewareArgs);
+	}
+
+	let containerFactory = createContainerFactory(containerModule);
+	for (const { middleware, args: middlewareArgs } of middlewareWithArgs) {
+		if (!middleware.modifyFactory) continue;
+
+		containerFactory = await middleware.modifyFactory(containerFactory, ctx, middlewareArgs);
+	}
+
+	return containerFactory;
+}
+
+function resolveMiddlewareWithDeps(
+	container: Container<any>,
+	middlewareWithArgs: MiddlewareWithArgs[]
+) {
+	return Promise.all(
+		middlewareWithArgs.map(async (entry) => {
+			const dependencies = !entry.middleware.dependencyIds
+				? null
+				: await resolveDependencies(container, entry.middleware.dependencyIds);
+			return {
+				...entry,
+				dependencies
+			} as MiddlewareWithDeps;
+		})
+	);
+}
+
+async function runMiddlewarePipeline(
+	ctx: MiddlewareCtx<any, any>,
+	middlewareWithDeps: MiddlewareWithDeps[]
+) {
+	for (const { middleware, dependencies, args: middlewareArgs } of middlewareWithDeps) {
+		if (!middleware.handler) continue;
+
+		const handlerArgs: any[] = [];
+		if (!isObjectEmpty(middlewareArgs)) {
+			handlerArgs.push(middlewareArgs);
+		}
+		if (dependencies) {
+			handlerArgs.push(...dependencies);
+		}
+
+		await middleware.handler(ctx, ...handlerArgs);
+	}
 }
 
 export function createRegistration<
@@ -140,53 +234,28 @@ export function createRegistration<
 	}
 
 	if (!args && skipConvexValidation && fullArgsValidator) {
-		throw new Error(
-			"If you're using middleware with arguments, you cannot skip convex validation."
-		);
+		throw new ServerConfigurationError({
+			message: "If you're using middleware with arguments, you cannot skip convex validation."
+		});
 	}
 
 	return builder({
 		args: fullArgsValidator,
 		returns: returnsValidator,
 		handler: async (rawCtx: GenericCtx<any>, allArgs: any) => {
-			const ctx = rawCtx as GenericCtx<any> & { customMetadata: RequestCustomMetadata };
-			ctx.customMetadata = {};
+			const { ctx, middlewareCtx } = createContexts(rawCtx, extra);
 
-			const middlewareEntries = Array.from(middlewarePipeline.entries()).map(
-				([index, middleware]) => ({
-					index,
-					middleware,
-					args: pick(allArgs, Object.keys(middleware.args ?? {}))
-				})
+			const middlewareWithArgs = middlewarePipeline.map((middleware) => ({
+				middleware,
+				args: pick(allArgs, Object.keys(middleware.args ?? {}))
+			}));
+
+			const containerModule = params.router[unsafeRouterModule] as HaywireGenericModule;
+			const containerFactory = await createFactoryWithMiddleware(
+				containerModule,
+				middlewareCtx,
+				middlewareWithArgs
 			);
-
-			let containerModule = params.router[unsafeRouterModule] as HaywireGenericModule;
-			for (const { middleware, args: middlewareArgs } of middlewareEntries) {
-				if (!middleware.addBindings) continue;
-
-				containerModule = await middleware.addBindings(
-					containerModule,
-					{
-						...ctx,
-						middlewareConfig: extra
-					},
-					middlewareArgs
-				);
-			}
-
-			let containerFactory = createContainerFactory(containerModule);
-			for (const { middleware, args: middlewareArgs } of middlewareEntries) {
-				if (!middleware.bindInstances) continue;
-
-				containerFactory = await middleware.bindInstances(
-					containerFactory,
-					{
-						...ctx,
-						middlewareConfig: extra
-					},
-					middlewareArgs
-				);
-			}
 
 			const rawArgs = pick(allArgs, Object.keys(argsValidator ?? {}));
 
@@ -212,38 +281,10 @@ export function createRegistration<
 				args: parsedArgs
 			});
 
-			const middlewareWithDeps = await Promise.all(
-				middlewareEntries.map(async (entry) => {
-					const dependencies = !entry.middleware.dependencyIds
-						? null
-						: await resolveDependencies(container, entry.middleware.dependencyIds);
-					return {
-						...entry,
-						dependencies
-					};
-				})
-			);
-
+			const middlewareWithDeps = await resolveMiddlewareWithDeps(container, middlewareWithArgs);
 			const handlerDependencies = await resolveDependencies(container, params.dependencyIds);
 
-			for (const { middleware, dependencies, args: middlewareArgs } of middlewareWithDeps) {
-				if (!middleware.handler) continue;
-
-				const handlerCtx = {
-					...ctx,
-					middlewareConfig: extra
-				};
-
-				const handlerArgs: any[] = [];
-				if (!isObjectEmpty(middlewareArgs)) {
-					handlerArgs.push(middlewareArgs);
-				}
-				if (dependencies) {
-					handlerArgs.push(...dependencies);
-				}
-
-				await middleware.handler(handlerCtx, ...handlerArgs);
-			}
+			await runMiddlewarePipeline(middlewareCtx, middlewareWithDeps);
 
 			const ret = await params.handler(...handlerDependencies);
 
@@ -263,4 +304,69 @@ export function createRegistration<
 			return result;
 		}
 	}) as Registration<Type, Visibility, Args, Output>;
+}
+
+export function createHttpRegistration(params: HttpRegistrationParams) {
+	const { pathType, path, prefix: pathPrefix, method, ...extra } = params.options;
+
+	const middlewarePipeline = params.router[unsafeMiddlewarePipeline];
+	for (const middleware of middlewarePipeline) {
+		if (middleware.args && !middleware.httpArgsResolver) {
+			throw new ServerConfigurationError({
+				message: "Using middleware with arguments in http action without httpArgsResolver."
+			});
+		}
+	}
+
+	const handler = httpActionGeneric(async (rawCtx: GenericActionCtx<any>, request: Request) => {
+		const { ctx, middlewareCtx } = createContexts(rawCtx, extra);
+
+		const middlewareWithArgs = middlewarePipeline.map((middleware) => {
+			let args = {};
+			if (middleware.args) {
+				const validator = asObjectValidator(
+					middleware.args as Validator<any, any, any> | PropertyValidators
+				);
+				args = validate(validator, middleware.httpArgsResolver!(request), {
+					throw: true
+				});
+			}
+
+			return {
+				middleware,
+				args
+			};
+		});
+
+		const containerModule = params.router[unsafeRouterModule] as HaywireGenericModule;
+		const containerFactory = await createFactoryWithMiddleware(
+			containerModule,
+			middlewareCtx,
+			middlewareWithArgs
+		);
+
+		const container = buildContainer(containerFactory, {
+			ctx,
+			request
+		});
+
+		const middlewareWithDeps = await resolveMiddlewareWithDeps(container, middlewareWithArgs);
+		const handlerDependencies = await resolveDependencies(container, params.dependencyIds);
+
+		await runMiddlewarePipeline(middlewareCtx, middlewareWithDeps);
+
+		return await params.handler(...handlerDependencies);
+	});
+
+	params.http.route({
+		method,
+		handler,
+		...(pathType === "exact"
+			? {
+					path
+				}
+			: {
+					pathPrefix
+				})
+	});
 }

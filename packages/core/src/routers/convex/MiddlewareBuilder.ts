@@ -2,14 +2,15 @@ import { type GenericDataModel } from "convex/server";
 import { type GenericHaywireId, type IsClass } from "haywire";
 
 import type {
-	MiddlewareBindInstances,
+	MiddlewareModifyFactory,
 	MiddlewareBuilderOptions,
 	Middleware,
 	DefaultMiddlewareHandler,
-	MiddlewareAddBindings,
+	MiddlewareModifyModule,
 	ArgsFromConvexValidator,
 	ArgsToArgsArray,
-	MiddlewareCtx
+	MiddlewareCtx,
+	MiddlewareHttpArgsResolver
 } from "./types";
 import type {
 	HaywireDependencyIdTypes,
@@ -34,20 +35,32 @@ export class MiddlewareBuilder<
 		return new MiddlewareBuilder<DataModel, Options, InputModule, Config>(this.options);
 	}
 
-	withAddBindings<ModifiedModule extends HaywireGenericModule>(
-		fn: MiddlewareAddBindings<DataModel, Options["args"], InputModule, ModifiedModule, Config>
+	withHttpArgsResolver(resolver: MiddlewareHttpArgsResolver<Options["args"]>) {
+		return new MiddlewareWithoutHandler<
+			DataModel,
+			Options,
+			InputModule,
+			InputModule,
+			HaywireModuleToContainerFactory<InputModule>,
+			Config
+		>(this.options, resolver);
+	}
+
+	withModule<ModifiedModule extends HaywireGenericModule>(
+		fn: MiddlewareModifyModule<DataModel, Options["args"], InputModule, ModifiedModule, Config>
 	) {
-		return new AddBindingsMiddlewareBuilder<
+		return new MiddlewareWithoutHandler<
 			DataModel,
 			Options,
 			InputModule,
 			ModifiedModule,
+			HaywireModuleToContainerFactory<ModifiedModule>,
 			Config
-		>(this.options, fn);
+		>(this.options, undefined, fn);
 	}
 
-	withBindInstances<ModifiedFactory extends HaywireGenericContainerFactory>(
-		fn: MiddlewareBindInstances<
+	withFactory<ModifiedFactory extends HaywireGenericContainerFactory>(
+		fn: MiddlewareModifyFactory<
 			DataModel,
 			Options["args"],
 			HaywireModuleToContainerFactory<InputModule>,
@@ -55,14 +68,14 @@ export class MiddlewareBuilder<
 			Config
 		>
 	) {
-		return new BindInstancesMiddlewareBuilder<
+		return new MiddlewareWithoutHandler<
 			DataModel,
 			Options,
 			InputModule,
 			InputModule,
 			ModifiedFactory,
 			Config
-		>(this.options, fn);
+		>(this.options, undefined, undefined, fn);
 	}
 
 	withDependencies<Dependencies extends readonly (GenericHaywireId | IsClass)[]>(
@@ -90,127 +103,96 @@ export class MiddlewareBuilder<
 		Config
 	> {
 		return Object.freeze({
+			id: this.options.id!,
 			args: this.options.args,
 			handler
 		});
 	}
 }
 
-class AddBindingsMiddlewareBuilder<
-	DataModel extends GenericDataModel,
-	Options extends MiddlewareBuilderOptions,
-	InputModule extends HaywireGenericModule,
-	ModifiedModule extends HaywireGenericModule,
-	Config extends Record<string, any> = Record<string, any>
-> implements Middleware<
-	DataModel,
-	Options["args"],
-	InputModule,
-	ModifiedModule,
-	HaywireModuleToContainerFactory<ModifiedModule>,
-	Config
-> {
-	constructor(
-		private readonly options: Options,
-		readonly addBindings: MiddlewareAddBindings<
-			DataModel,
-			Options["args"],
-			InputModule,
-			ModifiedModule,
-			Config
-		>
-	) {}
-
-	get args(): Options["args"] {
-		return this.options.args;
-	}
-
-	withBindInstances<ModifiedFactory extends HaywireGenericContainerFactory>(
-		fn: MiddlewareBindInstances<
-			DataModel,
-			Options["args"],
-			HaywireModuleToContainerFactory<ModifiedModule>,
-			ModifiedFactory,
-			Config
-		>
-	) {
-		return new BindInstancesMiddlewareBuilder<
-			DataModel,
-			Options,
-			InputModule,
-			ModifiedModule,
-			ModifiedFactory,
-			Config
-		>(this.options, fn, this.addBindings);
-	}
-
-	withDependencies<Dependencies extends readonly (GenericHaywireId | IsClass)[]>(
-		dependencyIds: [...Dependencies]
-	) {
-		return new DepsMiddlewareBuilder<
-			DataModel,
-			Options,
-			IdOrClassToHaywireIds<Dependencies>,
-			InputModule,
-			ModifiedModule,
-			HaywireModuleToContainerFactory<ModifiedModule>,
-			Config
-		>(this.options, dependencyIds as IdOrClassToHaywireIds<Dependencies>, this.addBindings);
-	}
-
-	withHandler(
-		handler: DefaultMiddlewareHandler<DataModel, Options["args"], Config>
-	): Middleware<
-		DataModel,
-		Options["args"],
-		InputModule,
-		ModifiedModule,
-		HaywireModuleToContainerFactory<ModifiedModule>,
-		Config
-	> {
-		return Object.freeze({
-			args: this.options.args,
-			addBindings: this.addBindings,
-			handler
-		});
-	}
-}
-
-class BindInstancesMiddlewareBuilder<
+class MiddlewareWithoutHandler<
 	DataModel extends GenericDataModel,
 	Options extends MiddlewareBuilderOptions,
 	InputModule extends HaywireGenericModule,
 	ModifiedModule extends HaywireGenericModule,
 	ModifiedFactory extends HaywireGenericContainerFactory,
 	Config extends Record<string, any> = Record<string, any>
-> implements Middleware<
-	DataModel,
-	Options["args"],
-	InputModule,
-	ModifiedModule,
-	ModifiedFactory,
-	Config
 > {
 	constructor(
 		private readonly options: Options,
-		readonly bindInstances: MiddlewareBindInstances<
-			DataModel,
-			Options["args"],
-			HaywireModuleToContainerFactory<ModifiedModule>,
-			ModifiedFactory,
-			Config
-		>,
-		readonly addBindings?: MiddlewareAddBindings<
+		private readonly httpArgsResolver?: MiddlewareHttpArgsResolver<Options["args"]>,
+		private readonly modifyModule?: MiddlewareModifyModule<
 			DataModel,
 			Options["args"],
 			InputModule,
 			ModifiedModule,
 			Config
+		>,
+		private readonly modifyFactory?: MiddlewareModifyFactory<
+			DataModel,
+			Options["args"],
+			HaywireModuleToContainerFactory<ModifiedModule>,
+			ModifiedFactory,
+			Config
 		>
 	) {}
 
-	get args(): Options["args"] {
-		return this.options.args;
+	withHttpArgsResolver(resolver: MiddlewareHttpArgsResolver<Options["args"]>) {
+		return new MiddlewareWithoutHandler<
+			DataModel,
+			Options,
+			InputModule,
+			ModifiedModule,
+			ModifiedFactory,
+			Config
+		>(this.options, resolver, this.modifyModule, this.modifyFactory);
+	}
+
+	withModule<T extends HaywireGenericModule>(
+		fn: MiddlewareModifyModule<DataModel, Options["args"], InputModule, T, Config>
+	) {
+		return new MiddlewareWithoutHandler<
+			DataModel,
+			Options,
+			InputModule,
+			T,
+			ModifiedFactory,
+			Config
+		>(this.options, this.httpArgsResolver, fn, this.modifyFactory);
+	}
+
+	withFactory<T extends HaywireGenericContainerFactory>(
+		fn: MiddlewareModifyFactory<
+			DataModel,
+			Options["args"],
+			HaywireModuleToContainerFactory<InputModule>,
+			T,
+			Config
+		>
+	) {
+		return new MiddlewareWithoutHandler<DataModel, Options, InputModule, ModifiedModule, T, Config>(
+			this.options,
+			this.httpArgsResolver,
+			this.modifyModule,
+			fn
+		);
+	}
+
+	withoutHandler(): Middleware<
+		DataModel,
+		Options["args"],
+		InputModule,
+		ModifiedModule,
+		ModifiedFactory,
+		Config
+	> {
+		return Object.freeze({
+			id: this.options.id!,
+			args: this.options.args,
+			httpArgsResolver: this.httpArgsResolver,
+			modifyModule: this.modifyModule,
+			modifyFactory: this.modifyFactory
+		});
 	}
 
 	withDependencies<Dependencies extends readonly (GenericHaywireId | IsClass)[]>(
@@ -227,8 +209,9 @@ class BindInstancesMiddlewareBuilder<
 		>(
 			this.options,
 			dependencyIds as IdOrClassToHaywireIds<Dependencies>,
-			this.addBindings,
-			this.bindInstances
+			this.httpArgsResolver,
+			this.modifyModule,
+			this.modifyFactory
 		);
 	}
 
@@ -236,9 +219,11 @@ class BindInstancesMiddlewareBuilder<
 		handler: DefaultMiddlewareHandler<DataModel, Options["args"], Config>
 	): Middleware<DataModel, Options["args"], InputModule, ModifiedModule, ModifiedFactory, Config> {
 		return Object.freeze({
+			id: this.options.id!,
 			args: this.options.args,
-			addBindings: this.addBindings,
-			bindInstances: this.bindInstances,
+			httpArgsResolver: this.httpArgsResolver,
+			modifyModule: this.modifyModule,
+			modifyFactory: this.modifyFactory,
 			handler
 		});
 	}
@@ -256,14 +241,15 @@ class DepsMiddlewareBuilder<
 	constructor(
 		private readonly options: Options,
 		private readonly dependencyIds: DependencyIds,
-		private readonly addBindings?: MiddlewareAddBindings<
+		private readonly httpArgsResolver?: MiddlewareHttpArgsResolver<Options["args"]>,
+		private readonly modifyModule?: MiddlewareModifyModule<
 			DataModel,
 			Options["args"],
 			InputModule,
 			ModifiedModule,
 			Config
 		>,
-		private readonly bindInstances?: MiddlewareBindInstances<
+		private readonly modifyFactory?: MiddlewareModifyFactory<
 			DataModel,
 			Options["args"],
 			HaywireModuleToContainerFactory<ModifiedModule>,
@@ -282,9 +268,11 @@ class DepsMiddlewareBuilder<
 		) => MaybePromise<void>
 	): Middleware<DataModel, Options["args"], InputModule, ModifiedModule, ModifiedFactory, Config> {
 		return Object.freeze({
+			id: this.options.id!,
 			args: this.options.args,
-			addBindings: this.addBindings,
-			bindInstances: this.bindInstances,
+			httpArgsResolver: this.httpArgsResolver,
+			modifyModule: this.modifyModule,
+			modifyFactory: this.modifyFactory,
 			dependencyIds: this.dependencyIds,
 			handler
 		});

@@ -4,15 +4,16 @@ import type {
 	GenericMutationCtx,
 	GenericActionCtx,
 	GenericDataModel,
-	FunctionType
+	FunctionType,
+	RoutableMethod
 } from "convex/server";
 import type { Infer, ObjectType, PropertyValidators } from "convex/values";
 import type { Validator } from "convex/values";
 import type { EmptyObject } from "convex-helpers";
-import type { GenericHaywireId, HaywireId } from "haywire";
+import type { GenericHaywireId } from "haywire";
 import * as zCore from "zod/v4/core";
 
-import type { ArgsId, CtxId } from "./ids";
+import type { ArgsId, CtxId, httpRequestId, RunnerId } from "./ids";
 import type {
 	HaywireGenericContainerFactory,
 	HaywireGenericModule,
@@ -76,7 +77,11 @@ export type MiddlewareCtx<
 	Config extends Record<string, any> = Record<string, any>
 > = GenericCtx<DataModel> & { middlewareConfig: Config; customMetadata: RequestCustomMetadata };
 
-export type MiddlewareAddBindings<
+export type MiddlewareHttpArgsResolver<ArgsValidator extends PropertyValidators | void> = (
+	request: Request
+) => ArgsFromConvexValidator<ArgsValidator>;
+
+export type MiddlewareModifyModule<
 	DataModel extends GenericDataModel,
 	ArgsValidator extends PropertyValidators | void,
 	InputModule extends HaywireGenericModule,
@@ -88,7 +93,7 @@ export type MiddlewareAddBindings<
 	...args: ArgsToArgsArray<ArgsFromConvexValidator<ArgsValidator>>
 ) => MaybePromise<ModifiedModule>;
 
-export type MiddlewareBindInstances<
+export type MiddlewareModifyFactory<
 	DataModel extends GenericDataModel,
 	ArgsValidator extends PropertyValidators | void,
 	InputFactory extends HaywireGenericContainerFactory,
@@ -117,15 +122,17 @@ export interface Middleware<
 	ModifiedFactory extends HaywireGenericContainerFactory,
 	Config extends Record<string, any> = Record<string, any>
 > {
+	readonly id: string;
 	readonly args?: ArgsValidator;
-	readonly addBindings?: MiddlewareAddBindings<
+	readonly httpArgsResolver?: MiddlewareHttpArgsResolver<ArgsValidator>;
+	readonly modifyModule?: MiddlewareModifyModule<
 		DataModel,
 		ArgsValidator,
 		InputModule,
 		ModifiedModule,
 		Config
 	>;
-	readonly bindInstances?: MiddlewareBindInstances<
+	readonly modifyFactory?: MiddlewareModifyFactory<
 		DataModel,
 		ArgsValidator,
 		HaywireModuleToContainerFactory<ModifiedModule>,
@@ -139,6 +146,7 @@ export interface Middleware<
 // Middleware Options //
 
 export type MiddlewareBuilderOptions = {
+	id?: string;
 	args?: PropertyValidators | void;
 };
 
@@ -188,6 +196,38 @@ export type RouteBuilderOptions<ExtraConfig extends Record<string, any>> = {
 	]: ExtraConfig[key];
 } & (ConvexArgOptions | ZodArgOptions);
 
+// Http Route //
+
+export type DefaultHttpRouteHandler<DataModel extends GenericDataModel> = (
+	ctx: GenericActionCtx<DataModel> & { customMetadata: RequestCustomMetadata },
+	request: Request
+) => MaybePromise<Response>;
+
+export type RunnerHttpRouteHandler<DataModel extends GenericDataModel> = (
+	runner: RunnerService<DataModel>,
+	request: Request
+) => MaybePromise<Response>;
+
+// Http Route Options //
+
+type ExactPathOptions = {
+	pathType: "exact";
+	path: string;
+	method: RoutableMethod;
+};
+
+type PrefixPathOptions = {
+	pathType: "prefix";
+	prefix: string;
+	method: RoutableMethod;
+};
+
+export type HttpRouteBuilderOptions<ExtraConfig extends Record<string, any>> = {
+	[
+		key in keyof ExtraConfig as key extends "pathType" | "path" | "method" ? never : key
+	]: ExtraConfig[key];
+} & (ExactPathOptions | PrefixPathOptions);
+
 // Dependency Ids //
 
 export type DependencyIdsObject<
@@ -195,7 +235,7 @@ export type DependencyIdsObject<
 	Type extends FunctionType,
 	Options extends RouteBuilderOptions<any>
 > = {
-	runnerId: HaywireId<RunnerService<DataModel>, null, null, false, false, false, false, false>;
+	runnerId: RunnerId<DataModel>;
 	ctxId: CtxId<ContextForFunctionType<Type, DataModel>>;
 } & (ArgsFromOptionsOptionalValidator<Options> extends infer ArgsObject extends DefaultFunctionArgs
 	? {
@@ -204,3 +244,9 @@ export type DependencyIdsObject<
 	: {
 			argsId?: undefined;
 		});
+
+export type HttpDependencyIdsObject<DataModel extends GenericDataModel> = {
+	runnerId: RunnerId<DataModel>;
+	ctxId: CtxId<GenericActionCtx<DataModel>>;
+	requestId: typeof httpRequestId;
+};
