@@ -17,7 +17,7 @@ export default theme({
 			items: [
 				{
 					title: "Scorgportal",
-					to: "/scorgportal"
+					to: "https://docs.scorgportal.com"
 				}
 			]
 		},
