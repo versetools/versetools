@@ -6,13 +6,13 @@ import type { HttpRequestInterface } from "./HttpRequestInterface";
 
 export class FetchClient {
 	constructor(
-		protected readonly baseUrl: string | URL,
+		protected readonly baseUrl: string | URL | null,
 		protected readonly headers: HeadersInit = {}
 	) {}
 
 	public async fetch<const Request extends HttpRequestInterface>(request: Request) {
 		const { path, headers: headersInit, ...contract } = request.buildRequest();
-		const url = new URL(path, this.baseUrl);
+		const url = new URL(path, this.baseUrl ?? undefined);
 
 		const headers = this.mergeHeaders(this.headers, headersInit ?? {});
 		const promise = fetch(url, {
