@@ -4,25 +4,55 @@ import * as YAML from "yaml";
 
 import type { HttpRequestInterface } from "./HttpRequestInterface";
 
+export const DEFAULT_FETCH_TIMEOUT_MS = 30 * 1000; // 30s
+
+export type FetchOptions = {
+	timeoutMs?: number;
+	enforceProtocol?: string;
+	abortController?: AbortController;
+	onRedirect?: "follow" | "error" | "return";
+};
+
 export class FetchClient {
 	constructor(
 		protected readonly baseUrl: string | URL | null,
 		protected readonly headers: HeadersInit = {}
 	) {}
 
-	public async fetch<const Request extends HttpRequestInterface>(request: Request) {
+	public async fetch<const Request extends HttpRequestInterface>(
+		request: Request,
+		options?: FetchOptions
+	) {
 		const { path, headers: headersInit, ...contract } = request.buildRequest();
 		const url = new URL(path, this.baseUrl ?? undefined);
+
+		if (options?.enforceProtocol && url.protocol !== options.enforceProtocol) {
+			return err("REFUSED_PROTOCOL", {
+				message: `Refusing request to "${url.toString()}", must have enforced protocol "${options.enforceProtocol}"`,
+				protocol: url.protocol
+			});
+		}
+
+		const controller = options?.abortController ?? new AbortController();
 
 		const headers = this.mergeHeaders(this.headers, headersInit ?? {});
 		const promise = fetch(url, {
 			...contract,
-			headers
+			headers,
+			redirect: !options?.onRedirect || options.onRedirect === "follow" ? "follow" : "manual",
+			signal: controller.signal
 		});
+
+		const timeout = setTimeout(
+			() => controller.abort(),
+			options?.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS
+		);
 
 		const result = await Result.fromPromise(promise, {
 			onError: { type: request.name as Request["name"] }
 		});
+
+		clearTimeout(timeout);
 
 		if (!result.ok) {
 			return err(result.type, {
@@ -30,11 +60,22 @@ export class FetchClient {
 			});
 		}
 
+		const response = result.value;
+		if (options?.onRedirect === "error" && (response.status >= 300 || response.status < 400)) {
+			return err("REFUSED_REDIRECT", {
+				message: `Request to "${url.toString()}" responded with a redirect`,
+				status: response.status
+			});
+		}
+
 		return result;
 	}
 
-	public async fetchAndDecode<const Request extends HttpRequestInterface>(request: Request) {
-		const result = await this.fetch(request);
+	public async fetchAndDecode<const Request extends HttpRequestInterface>(
+		request: Request,
+		options?: FetchOptions
+	) {
+		const result = await this.fetch(request, options);
 		if (!result.ok) {
 			return result;
 		}

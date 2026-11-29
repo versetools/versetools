@@ -1,4 +1,4 @@
-export type HttpRequestContract = RequestInit & {
+export type HttpRequestContract = Omit<RequestInit, "redirect" | "signal" | "window"> & {
 	path: string;
 };
 
