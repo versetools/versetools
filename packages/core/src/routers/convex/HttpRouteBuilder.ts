@@ -1,8 +1,8 @@
-import { type GenericDataModel, type HttpRouter } from "convex/server";
+import { type GenericActionCtx, type GenericDataModel, type HttpRouter } from "convex/server";
 import { type GenericHaywireId, type IsClass } from "haywire";
 
 import type { ConvexRouter } from "./ConvexRouter";
-import { genericArgsId, genericCtxId, httpRequestId } from "./ids";
+import { genericCtxId, httpRequestId, type CtxId, type RunnerId } from "./ids";
 import { createHttpRegistration } from "./registration";
 import type {
 	DefaultHttpRouteHandler,
@@ -12,6 +12,7 @@ import type {
 } from "./types";
 import { genericRunnerServiceId } from "../../config/ids/commands";
 import type { HaywireDependencyIdTypes, IdOrClassToHaywireIds } from "../../haywire-types";
+import type { MaybePromise } from "../../utility-types";
 
 export type { HttpRouteBuilderOptions } from "./types";
 
@@ -30,10 +31,10 @@ export class HttpRouteBuilder<
 		dependencyIdsSupplier: (ids: HttpDependencyIdsObject<DataModel>) => [...Dependencies]
 	) {
 		const dependencyIds = dependencyIdsSupplier({
-			runnerId: genericRunnerServiceId,
-			ctxId: genericCtxId,
-			argsId: genericArgsId
-		} as unknown as HttpDependencyIdsObject<DataModel>);
+			runnerId: genericRunnerServiceId as unknown as RunnerId<DataModel>,
+			ctxId: genericCtxId as unknown as CtxId<GenericActionCtx<DataModel>>,
+			requestId: httpRequestId
+		});
 
 		return new DepsHttpRouteBuilder<
 			DataModel,
@@ -77,7 +78,9 @@ class DepsHttpRouteBuilder<
 		private readonly dependencyIds: DependencyIds
 	) {}
 
-	withHandler(handler: (...deps: HaywireDependencyIdTypes<DependencyIds>) => Response) {
+	withHandler(
+		handler: (...deps: HaywireDependencyIdTypes<DependencyIds>) => MaybePromise<Response>
+	) {
 		createHttpRegistration({
 			http: this.http,
 			router: this.router,
