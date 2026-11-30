@@ -61,10 +61,11 @@ export class FetchClient {
 		}
 
 		const response = result.value;
-		if (options?.onRedirect === "error" && (response.status >= 300 || response.status < 400)) {
+		if (options?.onRedirect === "error" && response.status >= 300 && response.status < 400) {
 			return err("REFUSED_REDIRECT", {
 				message: `Request to "${url.toString()}" responded with a redirect`,
-				status: response.status
+				status: response.status,
+				requestedLocation: response.headers.get("Location")
 			});
 		}
 
