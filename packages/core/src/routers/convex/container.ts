@@ -24,7 +24,7 @@ export function resolveDependencies(
 				return await container.getAsync(id);
 			} catch (e) {
 				throw new ServerConfigurationError({
-					message: `Failed to resolve route dependency with id: ${id.toString()}`,
+					message: `Failed to resolve route dependency with id: ${id?.toString()}`,
 					cause: `${e}`
 				});
 			}
