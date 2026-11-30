@@ -106,14 +106,15 @@ export class ConvexRouter<
 			(middleware.id as string) = middlewareId;
 		}
 
-		if (this.middlewareIds.has(middlewareId)) {
+		const middlewareIds = new Set(this.middlewareIds);
+		if (middlewareIds.has(middlewareId)) {
 			throw new ServerConfigurationError({
 				message: `Duplicate middleware with id "${middlewareId}"`,
 				middlewareId
 			});
 		}
 
-		this.middlewareIds.add(middlewareId);
+		middlewareIds.add(middlewareId);
 
 		return new ConvexRouter<
 			DataModel,
@@ -123,7 +124,7 @@ export class ConvexRouter<
 		>(
 			this[unsafeRouterModule] as unknown as ModifiedModule,
 			[...pipeline, middleware],
-			this.middlewareIds
+			middlewareIds
 		);
 	}
 
