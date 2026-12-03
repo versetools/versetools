@@ -147,7 +147,7 @@ export interface Middleware<
 
 export type MiddlewareBuilderOptions = {
 	id?: string;
-	args?: PropertyValidators | void;
+	args: PropertyValidators | void;
 };
 
 // Route //

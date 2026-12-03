@@ -77,6 +77,16 @@ type MiddlewareWithDeps = MiddlewareWithArgs & {
 	dependencies: unknown[] | null;
 };
 
+function isObjectEmpty(obj: object) {
+	for (const prop in obj) {
+		if (Object.hasOwn(obj, prop)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
 function createContexts(rawCtx: GenericCtx<any>, extra: Record<string, any>) {
 	const ctx = rawCtx as GenericCtx<any> & { customMetadata: RequestCustomMetadata };
 	ctx.customMetadata = {};
@@ -135,7 +145,7 @@ async function runMiddlewarePipeline(
 		if (!middleware.handler) continue;
 
 		const handlerArgs: any[] = [];
-		if (middleware.args) {
+		if (!isObjectEmpty(middleware.args)) {
 			handlerArgs.push(middlewareArgs);
 		}
 		if (dependencies) {
