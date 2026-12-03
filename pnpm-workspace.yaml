@@ -24,8 +24,8 @@ catalogs:
     "@aws-sdk/client-sesv2": 3.1141.0
     "@aws-sdk/client-sqs": 3.1141.0
   convex:
-    convex: ^1.50.0
-    convex-helpers: ^0.1.135
+    convex: ^1.51.1
+    convex-helpers: ^0.1.138
     convex-test: ^0.0.71
     convex-svelte: ^0.15.1
     "@convex-dev/rate-limiter": ^0.4.3

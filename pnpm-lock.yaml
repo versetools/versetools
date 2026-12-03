@@ -23,11 +23,11 @@ catalogs:
       specifier: ^2.1.9
       version: 2.1.9
     convex:
-      specifier: ^1.50.0
-      version: 1.50.0
+      specifier: ^1.51.1
+      version: 1.51.1
     convex-helpers:
-      specifier: ^0.1.135
-      version: 0.1.135
+      specifier: ^0.1.138
+      version: 0.1.138
     convex-svelte:
       specifier: ^0.15.1
       version: 0.15.1
@@ -175,7 +175,7 @@ importers:
     devDependencies:
       '@convex-dev/eslint-plugin':
         specifier: catalog:eslint
-        version: 5.0.1(convex@1.50.0)(eslint@10.11.0(jiti@2.6.1))
+        version: 5.0.1(convex@1.51.1)(eslint@10.11.0(jiti@2.6.1))
       '@eslint/js':
         specifier: catalog:eslint
         version: 10.0.1(eslint@10.11.0(jiti@2.6.1))
@@ -202,10 +202,10 @@ importers:
         version: 9.2.1
       convex:
         specifier: catalog:convex
-        version: 1.50.0
+        version: 1.51.1
       convex-helpers:
         specifier: catalog:convex
-        version: 0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@6.0.3)(zod@4.6.7)
+        version: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@6.0.3)(zod@4.6.7)
       dotenv:
         specifier: ^17.2.3
         version: 17.3.1
@@ -295,16 +295,16 @@ importers:
         version: 3.1141.0
       '@convex-dev/rate-limiter':
         specifier: catalog:convex
-        version: 0.4.3(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+        version: 0.4.3(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
       '@convex-dev/workflow':
         specifier: catalog:convex
-        version: 0.4.10(@convex-dev/workpool@0.4.6(convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.50.0))(convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.50.0)
+        version: 0.4.10(@convex-dev/workpool@0.4.6(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.51.1))(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.51.1)
       '@edge-runtime/vm':
         specifier: ^5.0.0
         version: 5.0.0
       '@posthog/convex':
         specifier: catalog:convex
-        version: 2.1.9(@opentelemetry/api@1.9.1)(convex@1.50.0)(rxjs@7.8.2)
+        version: 2.1.9(@opentelemetry/api@1.9.1)(convex@1.51.1)(rxjs@7.8.2)
       '@types/whatwg-mimetype':
         specifier: ^5.0.0
         version: 5.0.0
@@ -328,10 +328,10 @@ importers:
         version: 6.0.3
       convex:
         specifier: catalog:convex
-        version: 1.50.0
+        version: 1.51.1
       convex-test:
         specifier: catalog:convex
-        version: 0.0.71(convex@1.50.0)
+        version: 0.0.71(convex@1.51.1)
       vitest:
         specifier: 'catalog:'
         version: 5.0.0(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.1)(@types/node@24.12.0)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0))
@@ -557,7 +557,7 @@ importers:
         version: link:../../packages/ui-consent
       convex-svelte:
         specifier: catalog:convex
-        version: 0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.50.0)(svelte@5.57.0(@typescript-eslint/types@8.70.1))
+        version: 0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.51.1)(svelte@5.57.0(@typescript-eslint/types@8.70.1))
       effect:
         specifier: ^3.18.1
         version: 3.21.0
@@ -629,7 +629,7 @@ importers:
         version: link:../core
       convex-svelte:
         specifier: catalog:convex
-        version: 0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.50.0)(svelte@5.57.0(@typescript-eslint/types@8.70.1))
+        version: 0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.51.1)(svelte@5.57.0(@typescript-eslint/types@8.70.1))
     devDependencies:
       '@sveltejs/kit':
         specifier: 'catalog:'
@@ -4739,6 +4739,31 @@ packages:
       zod:
         optional: true
 
+  convex-helpers@0.1.138:
+    resolution: {integrity: sha512-tNbionLH90yhyB0OyvaKqLayBYGHKucSlaBOjPmRm4SBPHIlQpEO376M4JrXVYzn1/90OTljP9rWzKvBIWpRWg==}
+    hasBin: true
+    peerDependencies:
+      '@standard-schema/spec': ^1.0.0
+      convex: ^1.49.0
+      hono: ^4.0.5
+      prettier: ^3.0.0
+      react: ^17.0.2 || ^18.0.0 || ^19.0.0
+      typescript: ^5.5 || ^6.0.0 || ^7.0.0
+      zod: ^3.25.0 || ^4.0.0
+    peerDependenciesMeta:
+      '@standard-schema/spec':
+        optional: true
+      hono:
+        optional: true
+      prettier:
+        optional: true
+      react:
+        optional: true
+      typescript:
+        optional: true
+      zod:
+        optional: true
+
   convex-svelte@0.15.1:
     resolution: {integrity: sha512-Bl9pL4OrvezUTZTszW3YgtBRY7hgvLkanibWTgc0+DP4XLlXY721RXPGv1e1Fx+0VXo7INCUTU12T+kXu8Gqsg==}
     peerDependencies:
@@ -4754,8 +4779,8 @@ packages:
     peerDependencies:
       convex: ^1.43.0
 
-  convex@1.50.0:
-    resolution: {integrity: sha512-WzzCad5hyzU4zzW0ChyUGB3Mil4LgRYMYii9cyQtC24WQnfaRgkZB0IKyhIIgRm1a2IXiGJoZnVYYSfttiap3Q==}
+  convex@1.51.1:
+    resolution: {integrity: sha512-LAtNLHcSmLJrzIGi+NieEqeDrRv5APTeNFaNsp7PVY98LM4e5VDZer8JRoGe0mXCcg2oAVOUTsP4QjivKkOiow==}
     engines: {node: '>=22.0.0', npm: '>=7.0.0'}
     hasBin: true
     peerDependencies:
@@ -8734,10 +8759,10 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@convex-dev/batch-worker@0.3.5(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)':
+  '@convex-dev/batch-worker@0.3.5(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)':
     dependencies:
-      convex: 1.50.0
-      convex-helpers: 0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+      convex: 1.51.1
+      convex-helpers: 0.1.135(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
     transitivePeerDependencies:
       - '@standard-schema/spec'
       - hono
@@ -8746,21 +8771,21 @@ snapshots:
       - typescript
       - zod
 
-  '@convex-dev/eslint-plugin@5.0.1(convex@1.50.0)(eslint@10.11.0(jiti@2.6.1))':
+  '@convex-dev/eslint-plugin@5.0.1(convex@1.51.1)(eslint@10.11.0(jiti@2.6.1))':
     dependencies:
       '@typescript-eslint/parser': 8.58.2(eslint@10.11.0(jiti@2.6.1))(typescript@5.9.3)
       '@typescript-eslint/types': 8.58.2
       '@typescript-eslint/utils': 8.58.2(eslint@10.11.0(jiti@2.6.1))(typescript@5.9.3)
-      convex: 1.50.0
+      convex: 1.51.1
       typescript: 5.9.3
     transitivePeerDependencies:
       - eslint
       - supports-color
 
-  '@convex-dev/rate-limiter@0.4.3(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)':
+  '@convex-dev/rate-limiter@0.4.3(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)':
     dependencies:
-      '@convex-dev/batch-worker': 0.3.5(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
-      convex: 1.50.0
+      '@convex-dev/batch-worker': 0.3.5(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+      convex: 1.51.1
     transitivePeerDependencies:
       - '@standard-schema/spec'
       - hono
@@ -8768,17 +8793,17 @@ snapshots:
       - typescript
       - zod
 
-  '@convex-dev/workflow@0.4.10(@convex-dev/workpool@0.4.6(convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.50.0))(convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.50.0)':
+  '@convex-dev/workflow@0.4.10(@convex-dev/workpool@0.4.6(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.51.1))(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.51.1)':
     dependencies:
-      '@convex-dev/workpool': 0.4.6(convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.50.0)
+      '@convex-dev/workpool': 0.4.6(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.51.1)
       async-channel: 0.2.0
-      convex: 1.50.0
-      convex-helpers: 0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+      convex: 1.51.1
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
 
-  '@convex-dev/workpool@0.4.6(convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.50.0)':
+  '@convex-dev/workpool@0.4.6(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7))(convex@1.51.1)':
     dependencies:
-      convex: 1.50.0
-      convex-helpers: 0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+      convex: 1.51.1
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
 
   '@devframes/hub@0.9.18(crossws@0.4.12(srvx@1.0.4))(devframe@0.9.18(cac@7.0.0)(srvx@1.0.4))':
     dependencies:
@@ -10249,10 +10274,10 @@ snapshots:
   '@poppinss/types@1.2.1':
     optional: true
 
-  '@posthog/convex@2.1.9(@opentelemetry/api@1.9.1)(convex@1.50.0)(rxjs@7.8.2)':
+  '@posthog/convex@2.1.9(@opentelemetry/api@1.9.1)(convex@1.51.1)(rxjs@7.8.2)':
     dependencies:
       '@posthog/core': 1.68.0
-      convex: 1.50.0
+      convex: 1.51.1
       posthog-node: 5.74.0(@opentelemetry/api@1.9.1)(rxjs@7.8.2)
     transitivePeerDependencies:
       - '@opentelemetry/api'
@@ -11875,37 +11900,46 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@6.0.3)(zod@4.6.7):
+  convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7):
     dependencies:
-      convex: 1.50.0
-    optionalDependencies:
-      '@standard-schema/spec': 1.1.0
-      prettier: 3.9.9
-      typescript: 6.0.3
-      zod: 4.6.7
-
-  convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.50.0)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7):
-    dependencies:
-      convex: 1.50.0
+      convex: 1.51.1
     optionalDependencies:
       '@standard-schema/spec': 1.1.0
       prettier: 3.9.9
       typescript: 7.0.2
       zod: 4.6.7
 
-  convex-svelte@0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.50.0)(svelte@5.57.0(@typescript-eslint/types@8.70.1)):
+  convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@6.0.3)(zod@4.6.7):
     dependencies:
-      convex: 1.50.0
+      convex: 1.51.1
+    optionalDependencies:
+      '@standard-schema/spec': 1.1.0
+      prettier: 3.9.9
+      typescript: 6.0.3
+      zod: 4.6.7
+
+  convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7):
+    dependencies:
+      convex: 1.51.1
+    optionalDependencies:
+      '@standard-schema/spec': 1.1.0
+      prettier: 3.9.9
+      typescript: 7.0.2
+      zod: 4.6.7
+
+  convex-svelte@0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.51.1)(svelte@5.57.0(@typescript-eslint/types@8.70.1)):
+    dependencies:
+      convex: 1.51.1
       esm-env: 1.2.2
       svelte: 5.57.0(@typescript-eslint/types@8.70.1)
     optionalDependencies:
       '@sveltejs/kit': 2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0))
 
-  convex-test@0.0.71(convex@1.50.0):
+  convex-test@0.0.71(convex@1.51.1):
     dependencies:
-      convex: 1.50.0
+      convex: 1.51.1
 
-  convex@1.50.0:
+  convex@1.51.1:
     dependencies:
       esbuild: 0.27.0
       prettier: 3.9.9
