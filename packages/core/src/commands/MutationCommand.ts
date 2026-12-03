@@ -9,5 +9,13 @@ export abstract class MutationCommand<
 > extends Command<DataModel> {
 	protected readonly [unsafeMutationCommandSymbol] = true;
 
+	constructor() {
+		super();
+
+		Object.defineProperty(this, unsafeMutationCommandSymbol, {
+			enumerable: false
+		});
+	}
+
 	abstract override execute(ctx: GenericMutationCtx<DataModel>): Promise<any>;
 }

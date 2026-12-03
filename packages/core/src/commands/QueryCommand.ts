@@ -8,5 +8,13 @@ export const unsafeQueryCommandSymbol = Symbol("unsafeQueryCommandSymbol");
 export abstract class QueryCommand<DataModel extends GenericDataModel> extends Command<DataModel> {
 	protected readonly [unsafeQueryCommandSymbol] = true;
 
+	constructor() {
+		super();
+
+		Object.defineProperty(this, unsafeQueryCommandSymbol, {
+			enumerable: false
+		});
+	}
+
 	abstract override execute(ctx: GenericQueryableCtx<DataModel>): Promise<any>;
 }
