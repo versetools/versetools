@@ -12,7 +12,16 @@ import {
 } from "../helpers";
 import type { ConvexRouter } from "../routers";
 
-const DELETION_BATCH_SIZE = 1000;
+export const DELETION_BATCH_SIZE = 1024;
+
+export const vRefsBatch = {
+	refs: v.array(vDocReference)
+};
+
+export const vRowsBatch = {
+	tableName: v.string(),
+	ids: v.array(vAnyId)
+};
 
 export type BatchingFunctionReferences = {
 	batchDeleteRefs: FunctionReference<
@@ -38,9 +47,7 @@ export class BatchingService {
 	public static createRoutes(router: ConvexRouter<any, any>) {
 		const batchDeleteRefs = router
 			.internalMutation({
-				args: {
-					refs: v.array(vDocReference)
-				}
+				args: vRefsBatch
 			})
 			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService])
 			.withHandler(async (ctx, args, batching): Promise<void> => {
@@ -58,10 +65,7 @@ export class BatchingService {
 
 		const batchDeleteRows = router
 			.internalMutation({
-				args: {
-					tableName: v.string(),
-					ids: v.array(vAnyId)
-				}
+				args: vRowsBatch
 			})
 			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService])
 			.withHandler(async (ctx, args, batching): Promise<void> => {
