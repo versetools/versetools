@@ -23,7 +23,7 @@ export const vRowsBatch = {
 	ids: v.array(vAnyId)
 };
 
-export type BatchingFunctionReferences = {
+export type BatchingApi = {
 	batchDeleteRefs: FunctionReference<
 		"mutation",
 		"internal",
@@ -89,13 +89,13 @@ export class BatchingService {
 
 	constructor(
 		private readonly ctx: GenericCtx<any>,
-		private readonly functionReferences: BatchingFunctionReferences
+		private readonly api: BatchingApi
 	) {}
 
 	public batchDeleteRefs(refs: GenericDocReference<any>[]) {
 		assert(isSchedulerCtx(this.ctx), "Expected context with scheduler");
 
-		return this.ctx.scheduler.runAfter(0, this.functionReferences.batchDeleteRefs, {
+		return this.ctx.scheduler.runAfter(0, this.api.batchDeleteRefs, {
 			refs
 		});
 	}
@@ -106,7 +106,7 @@ export class BatchingService {
 	) {
 		assert(isSchedulerCtx(this.ctx), "Expected context with scheduler");
 
-		return this.ctx.scheduler.runAfter(0, this.functionReferences.batchDeleteRows, {
+		return this.ctx.scheduler.runAfter(0, this.api.batchDeleteRows, {
 			tableName,
 			ids
 		});

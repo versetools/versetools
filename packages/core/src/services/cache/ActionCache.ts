@@ -32,7 +32,7 @@ export type ActionCacheDataModel = DataModelFromSchemaDefinition<
 	ReturnType<typeof defineSchema<typeof schema>>
 >;
 
-export type ActionCacheFunctionReferences = {
+export type ActionCacheApi = {
 	get: FunctionReference<
 		"query",
 		"internal",
@@ -233,7 +233,7 @@ export class ActionCache<Action extends FunctionReference<"action", FunctionVisi
 	 * @param config - The configuration for this action cache.
 	 */
 	constructor(
-		private readonly functionReferences: ActionCacheFunctionReferences,
+		private readonly api: ActionCacheApi,
 		private config: ActionCacheConfig<Action>
 	) {
 		this.name = this.config.name || getFunctionName(this.config.action);
@@ -264,7 +264,7 @@ export class ActionCache<Action extends FunctionReference<"action", FunctionVisi
 		}
 	): Promise<FunctionReturnType<Action>> {
 		const ttl = opts?.ttl ?? this.config.ttl ?? null;
-		const result = await ctx.runQuery(this.functionReferences.get, {
+		const result = await ctx.runQuery(this.api.get, {
 			name: this.name,
 			args,
 			// If we're forcing a cache miss, we want to get the current value.
@@ -275,7 +275,7 @@ export class ActionCache<Action extends FunctionReference<"action", FunctionVisi
 			return result.value as FunctionReturnType<Action>;
 		}
 		const value = await ctx.runAction(this.config.action, args);
-		const putResult = await ctx.runMutation(this.functionReferences.put, {
+		const putResult = await ctx.runMutation(this.api.put, {
 			name: this.name,
 			args,
 			value,

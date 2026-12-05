@@ -1,5 +1,5 @@
 import { identifier } from "haywire";
 
-import type { BatchingFunctionReferences } from "../../services/BatchingService";
+import type { BatchingApi } from "../../services/BatchingService";
 
-export const batchingApiId = identifier<BatchingFunctionReferences>().named("batchingApi");
+export const batchingApiId = identifier<BatchingApi>().named("batchingApi");

@@ -1,18 +1,14 @@
 import { type DocumentByName, type GenericMutationCtx, type GenericQueryCtx } from "convex/server";
 import { type GenericId } from "convex/values";
 
-import type {
-	ActionCacheDataModel,
-	ActionCacheFunctionReferences,
-	ActionCacheResult
-} from "./ActionCache";
+import type { ActionCacheDataModel, ActionCacheApi, ActionCacheResult } from "./ActionCache";
 import { assert } from "../../errors";
 import { isAction, isMutation, type GenericCtx } from "../../helpers";
 
 export class ActionCacheService {
 	constructor(
 		private readonly ctx: GenericCtx<ActionCacheDataModel>,
-		private readonly functionReferences: ActionCacheFunctionReferences
+		private readonly api: ActionCacheApi
 	) {}
 
 	/**
@@ -28,7 +24,7 @@ export class ActionCacheService {
 		allowStale?: boolean;
 	}): Promise<ActionCacheResult<any>> {
 		if (isAction(this.ctx)) {
-			return await this.ctx.runQuery(this.functionReferences.get, args);
+			return await this.ctx.runQuery(this.api.get, args);
 		}
 
 		const match = await this.lookup(this.ctx, args);
@@ -72,7 +68,7 @@ export class ActionCacheService {
 		deletedExpiredEntry: boolean;
 	}> {
 		if (isAction(this.ctx)) {
-			return await this.ctx.runMutation(this.functionReferences.put, args);
+			return await this.ctx.runMutation(this.api.put, args);
 		}
 
 		assert(isMutation(this.ctx), "Expected a mutation context");
@@ -108,7 +104,7 @@ export class ActionCacheService {
 	/** @internal */
 	async remove(args: { name: string; args: unknown }) {
 		if (isAction(this.ctx)) {
-			return await this.ctx.runMutation(this.functionReferences.remove, args);
+			return await this.ctx.runMutation(this.api.remove, args);
 		}
 
 		assert(isMutation(this.ctx), "Expected a mutation context");
@@ -131,7 +127,7 @@ export class ActionCacheService {
 	 */
 	async removeAll(opts: { name?: string; before?: number; batchSize?: number }) {
 		if (isAction(this.ctx)) {
-			return this.ctx.runMutation(this.functionReferences.removeAll, opts);
+			return this.ctx.runMutation(this.api.removeAll, opts);
 		}
 
 		assert(isMutation(this.ctx), "Expected a mutation context");
@@ -150,7 +146,7 @@ export class ActionCacheService {
 		if (matches.length === batchSize) {
 			await this.ctx.scheduler.runAfter(
 				0,
-				this.functionReferences.removeAll,
+				this.api.removeAll,
 				opts.name ? { name: opts.name } : { before: matches[batchSize - 1]!._creationTime }
 			);
 		}
@@ -158,7 +154,7 @@ export class ActionCacheService {
 
 	async purge(opts: { expiresAt?: number }) {
 		if (isAction(this.ctx)) {
-			return this.ctx.runMutation(this.functionReferences.purge, opts);
+			return this.ctx.runMutation(this.api.purge, opts);
 		}
 
 		assert(isMutation(this.ctx), "Expected a mutation context");
@@ -178,7 +174,7 @@ export class ActionCacheService {
 		await Promise.all(deletions);
 		if (valuesToDelete.length === 10) {
 			console.debug("[ActionCacheService] More than 10 values to delete, scheduling another purge");
-			await this.ctx.scheduler.runAfter(0, this.functionReferences.purge, {
+			await this.ctx.scheduler.runAfter(0, this.api.purge, {
 				expiresAt: expiresAt ? valuesToDelete[9].expiresAt : undefined
 			});
 		} else if (valuesToDelete.length > 0) {
