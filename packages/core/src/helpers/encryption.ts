@@ -48,7 +48,7 @@ export async function decrypt(encryptionKey: string, encryptedDataString: string
 		.decode(Base64.toByteArray(encryptedDataString))
 		.split(":");
 
-	const iv = Base64.toByteArray(encodedIv) as BufferSource;
+	const iv = Base64.toByteArray(encodedIv!) as BufferSource;
 	const encryptedDataBuffer = Base64.toByteArray(splitEncryptedData.join(":")) as BufferSource;
 
 	const key = await importEncryptionKey(encryptionKey);
