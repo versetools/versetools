@@ -1,32 +1,62 @@
 {
     "name": "@versetools/api",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "type": "module",
     "exports": {
         ".": {
-            "types": "./src/index.ts",
-            "import": "./src/index.ts",
-            "default": "./src/index.ts"
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js",
+            "default": "./dist/index.js"
+        },
+        "./svelte": {
+            "types": "./dist/svelte.d.ts",
+            "import": "./dist/svelte.js",
+            "svelte": "./dist/svelte.js",
+            "default": "./dist/svelte.js"
         }
     },
     "files": [
-        "src"
+        "dist"
     ],
     "scripts": {
-        "build": "rm -rf build && tsc -p tsconfig.json",
-        "check": "tsc --noEmit",
-        "format": "prettier --write .",
         "generate": "tsx --no-warnings generator/index.ts",
-        "lint": "eslint . && prettier --check .",
-        "lint-fix": "eslint . --fix && prettier --check --write .",
-        "package": "pnpm build",
-        "prepublishOnly": "pnpm package"
+        "dev": "vite dev",
+        "sync": "svelte-kit sync",
+        "build": "rm -rf dist && svelte-kit sync && svelte-package",
+        "package": "pnpm lint && pnpm check && pnpm build",
+        "prepublishOnly": "pnpm package",
+        "check": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json --compiler-warnings state_referenced_locally:ignore",
+        "check:watch": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json --watch",
+        "lint": "prettier --check . && eslint .",
+        "lint-fix": "prettier --check --write . && eslint . --fix",
+        "format": "prettier --write .",
+        "watch": "svelte-kit sync && svelte-package --watch"
     },
     "dependencies": {
-        "@versetools/types": "workspace:*"
+        "@versetools/types": "workspace:*",
+        "esm-env": "^1.2.2"
     },
     "devDependencies": {
-        "prettier": "catalog:prettier"
+        "@sveltejs/kit": "catalog:",
+        "@sveltejs/package": "^2.5.8",
+        "@sveltejs/vite-plugin-svelte": "catalog:vite",
+        "@typescript/native-preview": "catalog:",
+        "convex-svelte": "catalog:convex",
+        "prettier": "catalog:prettier",
+        "svelte": "catalog:",
+        "svelte-check": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:vite"
+    },
+    "peerDependencies": {
+        "@sveltejs/kit": "^2.12.0 || ^3.0.0",
+        "convex": "catalog:convex",
+        "svelte": "^5.0.0"
+    },
+    "peerDependenciesMeta": {
+        "@sveltejs/kit": {
+            "optional": true
+        }
     },
     "packageManager": "pnpm@10.33.2"
 }

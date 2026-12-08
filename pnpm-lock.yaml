@@ -615,10 +615,43 @@ importers:
       '@versetools/types':
         specifier: workspace:*
         version: link:../types
+      convex:
+        specifier: catalog:convex
+        version: 1.51.1
+      esm-env:
+        specifier: ^1.2.2
+        version: 1.2.2
     devDependencies:
+      '@sveltejs/kit':
+        specifier: 'catalog:'
+        version: 2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0))
+      '@sveltejs/package':
+        specifier: ^2.5.8
+        version: 2.5.8(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)
+      '@sveltejs/vite-plugin-svelte':
+        specifier: catalog:vite
+        version: 6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0))
+      '@typescript/native-preview':
+        specifier: 'catalog:'
+        version: typescript@7.0.2
+      convex-svelte:
+        specifier: catalog:convex
+        version: 0.15.1(@sveltejs/kit@2.70.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.0(@typescript-eslint/types@8.70.1))(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)(vite@7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)))(convex@1.51.1)(svelte@5.57.0(@typescript-eslint/types@8.70.1))
       prettier:
         specifier: catalog:prettier
         version: 3.9.9
+      svelte:
+        specifier: 'catalog:'
+        version: 5.57.0(@typescript-eslint/types@8.70.1)
+      svelte-check:
+        specifier: 'catalog:'
+        version: 4.7.6(picomatch@4.0.7)(svelte@5.57.0(@typescript-eslint/types@8.70.1))(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite
+        version: 7.3.7(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.46.1)(tsx@4.23.15)(yaml@2.9.0)
 
   packages/config: {}
 
@@ -686,9 +719,15 @@ importers:
 
   packages/types:
     dependencies:
-      '@versetools/core':
-        specifier: workspace:*
-        version: link:../core
+      convex:
+        specifier: catalog:convex
+        version: 1.51.1
+      convex-helpers:
+        specifier: catalog:convex
+        version: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
 
   packages/ui:
     dependencies:
@@ -4714,31 +4753,6 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  convex-helpers@0.1.135:
-    resolution: {integrity: sha512-UX2f9j6pk90UyosPhnYQ1Q6nmUF/klUn/LZGp6BM8Ps5r+cZyY66ULhB1Vp3lUOY4EdjS3RLCKyaoTUg0BqhoA==}
-    hasBin: true
-    peerDependencies:
-      '@standard-schema/spec': ^1.0.0
-      convex: ^1.46.0
-      hono: ^4.0.5
-      prettier: ^3.0.0
-      react: ^17.0.2 || ^18.0.0 || ^19.0.0
-      typescript: ^5.5 || ^6.0.0 || ^7.0.0
-      zod: ^3.25.0 || ^4.0.0
-    peerDependenciesMeta:
-      '@standard-schema/spec':
-        optional: true
-      hono:
-        optional: true
-      prettier:
-        optional: true
-      react:
-        optional: true
-      typescript:
-        optional: true
-      zod:
-        optional: true
-
   convex-helpers@0.1.138:
     resolution: {integrity: sha512-tNbionLH90yhyB0OyvaKqLayBYGHKucSlaBOjPmRm4SBPHIlQpEO376M4JrXVYzn1/90OTljP9rWzKvBIWpRWg==}
     hasBin: true
@@ -8762,7 +8776,7 @@ snapshots:
   '@convex-dev/batch-worker@0.3.5(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)':
     dependencies:
       convex: 1.51.1
-      convex-helpers: 0.1.135(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7)
     transitivePeerDependencies:
       - '@standard-schema/spec'
       - hono
@@ -11899,15 +11913,6 @@ snapshots:
   content-type@3.0.0: {}
 
   convert-source-map@2.0.0: {}
-
-  convex-helpers@0.1.135(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@7.0.2)(zod@4.6.7):
-    dependencies:
-      convex: 1.51.1
-    optionalDependencies:
-      '@standard-schema/spec': 1.1.0
-      prettier: 3.9.9
-      typescript: 7.0.2
-      zod: 4.6.7
 
   convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1)(prettier@3.9.9)(typescript@6.0.3)(zod@4.6.7):
     dependencies:

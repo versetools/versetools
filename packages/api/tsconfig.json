@@ -1,11 +1,18 @@
 {
-	"extends": "../tsconfig.convex.json",
+	"extends": "./.svelte-kit/tsconfig.json",
 	"compilerOptions": {
-		"rootDir": "src",
-		"outDir": "build",
-		"noEmit": false,
-		"allowImportingTsExtensions": true,
-		"rewriteRelativeImportExtensions": true
-	},
-	"include": ["./src/**/*.ts"]
+		"lib": ["dom", "dom.iterable", "esnext"],
+		"target": "es2022",
+		"resolveJsonModule": true,
+		"allowJs": true,
+		"checkJs": true,
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"sourceMap": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"skipLibCheck": true,
+		"strictNullChecks": true,
+		"moduleResolution": "bundler"
+	}
 }

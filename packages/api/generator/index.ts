@@ -269,7 +269,7 @@ export function generateApiSpec(
 
 		const leaf = {
 			function: fn,
-			functionName,
+			functionName: functionName!,
 			path: withoutExtension
 		} satisfies FunctionNode;
 
@@ -303,7 +303,7 @@ export function generateApiSpec(
 				if (!customTypeImports[customType.module]) {
 					customTypeImports[customType.module] = new Set();
 				}
-				customTypeImports[customType.module].add(customType.name);
+				customTypeImports[customType.module]!.add(customType.name);
 			}
 
 			return selectors;
@@ -389,7 +389,7 @@ async function generator(options: Options) {
 const typesModule = "@versetools/types";
 
 void generator({
-	outputFile: path.resolve(import.meta.dirname, "../src/_generated/api.ts"),
+	outputFile: path.resolve(import.meta.dirname, "../src/lib/_generated/api.ts"),
 	filter({ function: fn }) {
 		if (fn.args?.type === "object" && "secret" in fn.args.value) {
 			// Exclude all secret functions
