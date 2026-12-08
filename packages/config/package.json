@@ -2,8 +2,6 @@
     "name": "@versetools/config",
     "version": "0.1.0",
     "type": "module",
-    "author": "l3dotdev",
-    "license": "UNLICENSED",
     "main": "./build/index.js",
     "types": "./build/index.d.ts",
     "exports": {
