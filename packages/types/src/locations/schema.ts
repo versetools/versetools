@@ -2,11 +2,11 @@ import { v, type GenericId } from "convex/values";
 import { zid } from "convex-helpers/server/zod4";
 import * as z from "zod/v4";
 
-import { LocationAmenity, LocationAmenitySchema, vLocationAmenity } from "./LocationAmenity";
-import { LocationPropertySource, LocationPropertySourceSchema } from "./LocationPropertySource";
-import { LocationPropertyTypeSchema, vLocationPropertyType } from "./LocationPropertyType";
-import { LocationTypeSchema, vLocationType } from "./LocationType";
-import { vWorldSpace, WorldSpaceSchema } from "./WorldSpace";
+import { LocationAmenity, LocationAmenitySchema, vLocationAmenity } from "./LocationAmenity.js";
+import { LocationPropertySource, LocationPropertySourceSchema } from "./LocationPropertySource.js";
+import { LocationPropertyTypeSchema, vLocationPropertyType } from "./LocationPropertyType.js";
+import { LocationTypeSchema, vLocationType } from "./LocationType.js";
+import { vWorldSpace, WorldSpaceSchema } from "./WorldSpace.js";
 
 export const MAX_LOCATION_IMPORT_BATCH_SIZE = 25;
 export const MAX_LOCATION_PROPERTIES = 26;

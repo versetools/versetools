@@ -1,2 +1,2 @@
-export * from "./locations";
-export * from "./pagination";
+export * from "./locations/index.js";
+export * from "./pagination.js";

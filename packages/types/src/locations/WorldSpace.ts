@@ -1,5 +1,6 @@
-import { vEnum } from "@versetools/core/helpers";
 import * as z from "zod/v4";
+
+import { vEnum } from "../_internal/helpers.js";
 
 export enum WorldSpace {
 	Galactic = "galactic",

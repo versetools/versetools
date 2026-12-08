@@ -1,5 +1,6 @@
-import { vEnum } from "@versetools/core/helpers";
 import * as z from "zod/v4";
+
+import { vEnum } from "../_internal/helpers.js";
 
 export enum LocationType {
 	System = "system",
@@ -19,7 +20,6 @@ export enum LocationType {
 }
 
 export const LocationTypeSchema = z.enum(LocationType);
-
 export const vLocationType = vEnum(LocationType);
 
 export const LocationTypeNames = {
