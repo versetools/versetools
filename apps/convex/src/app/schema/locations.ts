@@ -36,12 +36,12 @@ export const locationsSchema = {
 		parentId: v.nullable(v.id("locations"))
 	})
 		.index("by_cigGuid", ["cigGuid"])
-		.index("by_parentId", ["parentId"])
-		.vectorIndex("by_position", {
-			vectorField: "position",
-			dimensions: 3,
-			filterFields: ["worldSpace"]
-		}),
+		.index("by_parentId", ["parentId"]),
+	// .vectorIndex("by_position", {
+	// 	vectorField: "position",
+	// 	dimensions: 3,
+	// 	filterFields: ["worldSpace"]
+	// }),
 
 	locationImportGenerations: defineTable({
 		snapshotHash: v.string(),
