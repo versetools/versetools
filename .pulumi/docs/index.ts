@@ -11,7 +11,7 @@ const namespaceName = "versetools-docs";
 
 const appName = "versetools-docs";
 const appLabels = { app: appName };
-const replicas = 1;
+const replicas = 2;
 const port = 3000;
 const portName = "docs-http";
 
