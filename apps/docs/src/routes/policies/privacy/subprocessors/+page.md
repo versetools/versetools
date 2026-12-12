@@ -7,7 +7,7 @@ description: Versetools uses some third-party subprocessors for purposes of our 
     import config from "@versetools/config";
 </script>
 
-_Last updated: Nov 24th, 2026_
+_Last updated: Dec 12th, 2026_
 
 We use third party subprocessors, such as cloud computing providers and payment processors, to run {config.name} Services. We establish GDPR-compliant data processing agreements with each subprocessor, extending [GDPR safeguards](.) everywhere personal data is processed.
 
@@ -20,11 +20,9 @@ These subprocessors are all located in the United States:
 - [Cloudflare](https://www.cloudflare.com/gdpr/introduction/). Cloud services provider.
 - [Convex](https://www.convex.dev/legal/privacy). Database and backend as a service provider.
 - [hCaptcha](https://hcaptcha.com/privacy). Anti-bot protection.
-- [Posthog](https://posthog.com/docs/privacy/gdpr-compliance). Analytics, logs and user tracking.
 - [Uploadthing](https://uploadthing.com/info/privacy-policy). File storage services.
 
 These subprocessors are located in the EU:
 
+- [Posthog EU](https://posthog.com/docs/privacy/gdpr-compliance). Analytics, logs and user tracking.
 - [Hetzner](https://www.hetzner.com/legal/privacy-policy/). Server infrastructure and cloud services provider.
-- [Alwyzon](https://www.alwyzon.com/en/legal/privacy). Server infrastructure.
-- [Contabo](https://contabo.com/en/legal/privacy/). Server infrastructure.
