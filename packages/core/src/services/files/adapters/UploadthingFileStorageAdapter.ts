@@ -31,6 +31,12 @@ export class UploadthingFileStorageAdapter implements FileStorageAdapterInterfac
 		}
 
 		const { response, body } = result.value;
+		if (response.status === 404) {
+			return ok({
+				success: true,
+				deletedCount: 0
+			});
+		}
 
 		if (!response.ok || !body.success) {
 			return err(("type" in body ? body.type : null) ?? "UNKNOWN_ERROR", {
