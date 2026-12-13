@@ -1,5 +1,16 @@
-import type { FunctionReference } from "convex/server";
-import { v, type GenericId } from "convex/values";
+import type {
+	DocumentByInfo,
+	FunctionReference,
+	GenericDataModel,
+	GenericIndexFields,
+	GenericTableInfo,
+	Indexes,
+	IndexNames,
+	Query,
+	QueryInitializer,
+	TableNamesInDataModel
+} from "convex/server";
+import { v, type GenericId, type Infer } from "convex/values";
 import { asyncMap } from "convex-helpers";
 
 import { assert } from "../errors";
@@ -23,6 +34,35 @@ export const vRowsBatch = {
 	ids: v.array(vAnyId)
 };
 
+const vIndexRangeArg = v.object({
+	fieldName: v.string(),
+	value: v.any()
+});
+
+export const vIndex = {
+	tableName: v.string(),
+	indexName: v.string(),
+	indexRange: v.array(vIndexRangeArg)
+};
+
+type IndexRangeArg = Infer<typeof vIndexRangeArg>;
+
+type IndexRangeArray<
+	TableInfo extends GenericTableInfo,
+	IndexFields extends GenericIndexFields,
+	_IndexRange extends [...IndexRangeArg[]] = []
+> = IndexFields extends [
+	infer Field extends Extract<keyof DocumentByInfo<TableInfo>, string>,
+	...infer Rest extends GenericIndexFields
+]
+	? | _IndexRange
+		| IndexRangeArray<
+				TableInfo,
+				Rest,
+				[..._IndexRange, { fieldName: Field; value: NonNullable<DocumentByInfo<TableInfo>[Field]> }]
+		  >
+	: IndexRangeArg[];
+
 export type BatchingApi = {
 	batchDeleteRefs: FunctionReference<
 		"mutation",
@@ -41,15 +81,25 @@ export type BatchingApi = {
 		},
 		null
 	>;
+	batchDeleteTableByIndex: FunctionReference<
+		"mutation",
+		"internal",
+		{
+			tableName: string;
+			indexName: string;
+			indexRange: { fieldName: string; value: unknown }[];
+		},
+		null
+	>;
 };
 
-export class BatchingService {
+export class BatchingService<DataModel extends GenericDataModel> {
 	public static createRoutes(router: ConvexRouter<any, any>) {
 		const batchDeleteRefs = router
 			.internalMutation({
 				args: vRefsBatch
 			})
-			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService])
+			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService<GenericDataModel>])
 			.withHandler(async (ctx, args, batching): Promise<void> => {
 				const batch = args.refs.slice(0, DELETION_BATCH_SIZE);
 				const remaining = args.refs.slice(DELETION_BATCH_SIZE);
@@ -67,7 +117,7 @@ export class BatchingService {
 			.internalMutation({
 				args: vRowsBatch
 			})
-			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService])
+			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService<GenericDataModel>])
 			.withHandler(async (ctx, args, batching): Promise<void> => {
 				const batch = args.ids.slice(0, DELETION_BATCH_SIZE);
 				const remaining = args.ids.slice(DELETION_BATCH_SIZE);
@@ -81,9 +131,37 @@ export class BatchingService {
 				});
 			});
 
+		const batchDeleteTableByIndex = router
+			.internalMutation({
+				args: vIndex
+			})
+			.withDependencies(({ ctxId, argsId }) => [ctxId, argsId, BatchingService<GenericDataModel>])
+			.withHandler(async (ctx, args, batching): Promise<void> => {
+				let query: Query<any> | QueryInitializer<any> = ctx.db.query(args.tableName);
+				if (args.indexRange.length) {
+					query = (query as QueryInitializer<any>).withIndex(args.indexName, (q) => {
+						for (const { fieldName, value } of args.indexRange) {
+							(q as any) = q.eq(fieldName, value);
+						}
+						return q;
+					});
+				}
+
+				const batch = await query.take(DELETION_BATCH_SIZE);
+				if (batch.length >= DELETION_BATCH_SIZE) {
+					await batching.batchDeleteTableByIndex(args.tableName, args.indexName, args.indexRange);
+				}
+
+				await asyncMap(batch, async (id) => {
+					if (!(await ctx.db.get(args.tableName, id))) return;
+					await ctx.db.delete(args.tableName, id);
+				});
+			});
+
 		return {
 			batchDeleteRefs,
-			batchDeleteRows
+			batchDeleteRows,
+			batchDeleteTableByIndex
 		};
 	}
 
@@ -92,7 +170,7 @@ export class BatchingService {
 		private readonly api: BatchingApi
 	) {}
 
-	public batchDeleteRefs(refs: GenericDocReference<any>[]) {
+	public batchDeleteRefs(refs: GenericDocReference<TableNamesInDataModel<DataModel>>[]) {
 		assert(isSchedulerCtx(this.ctx), "Expected context with scheduler");
 
 		return this.ctx.scheduler.runAfter(0, this.api.batchDeleteRefs, {
@@ -100,7 +178,7 @@ export class BatchingService {
 		});
 	}
 
-	public batchDeleteRows<TableName extends string>(
+	public batchDeleteRows<TableName extends TableNamesInDataModel<DataModel>>(
 		tableName: TableName,
 		ids: GenericId<TableName>[]
 	) {
@@ -109,6 +187,23 @@ export class BatchingService {
 		return this.ctx.scheduler.runAfter(0, this.api.batchDeleteRows, {
 			tableName,
 			ids
+		});
+	}
+
+	public batchDeleteTableByIndex<
+		TableName extends TableNamesInDataModel<DataModel>,
+		IndexName extends Extract<IndexNames<DataModel[TableName]>, string>
+	>(
+		tableName: TableName,
+		indexName: IndexName,
+		indexRange: IndexRangeArray<DataModel[TableName], Indexes<DataModel[TableName]>[IndexName]>
+	) {
+		assert(isSchedulerCtx(this.ctx), "Expected context with scheduler");
+
+		return this.ctx.scheduler.runAfter(0, this.api.batchDeleteTableByIndex, {
+			tableName,
+			indexName,
+			indexRange
 		});
 	}
 }
