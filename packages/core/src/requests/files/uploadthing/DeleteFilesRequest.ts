@@ -17,7 +17,7 @@ export class DeleteFilesRequest implements HttpRequestInterface {
 
 	buildRequest(): HttpRequestContract {
 		return {
-			path: "/v6/delete-files",
+			path: "/v6/deleteFiles",
 			method: "POST",
 			body: JSON.stringify({
 				fileKeys: this.keys
