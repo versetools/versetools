@@ -34,7 +34,7 @@ export class UploadthingFileStorageAdapter implements FileStorageAdapterInterfac
 
 		if (!response.ok || !body.success) {
 			return err(("type" in body ? body.type : null) ?? "UNKNOWN_ERROR", {
-				response: await this.api.serializeResponse(response)
+				response: await this.api.serializeResponse(response, body)
 			});
 		}
 
