@@ -152,14 +152,14 @@ export class BatchingService<DataModel extends GenericDataModel> {
 					});
 				}
 
-				const batch = await query.take(DELETION_BATCH_SIZE);
+				const batch: { _id: GenericId<any> }[] = await query.take(DELETION_BATCH_SIZE);
 				if (batch.length >= DELETION_BATCH_SIZE) {
 					await batching.batchDeleteTableByIndex(args.tableName, args.indexName, args.indexRange);
 				}
 
-				await asyncMap(batch, async (id) => {
-					if (!(await ctx.db.get(args.tableName, id))) return;
-					await ctx.db.delete(args.tableName, id);
+				await asyncMap(batch, async (row) => {
+					if (!(await ctx.db.get(args.tableName, row._id))) return;
+					await ctx.db.delete(args.tableName, row._id);
 				});
 			});
 
