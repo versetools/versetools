@@ -56,11 +56,16 @@ type IndexRangeArray<
 	...infer Rest extends GenericIndexFields
 ]
 	? | _IndexRange
-		| IndexRangeArray<
-				TableInfo,
-				Rest,
-				[..._IndexRange, { fieldName: Field; value: NonNullable<DocumentByInfo<TableInfo>[Field]> }]
-		  >
+		| (Rest extends []
+				? never
+				: IndexRangeArray<
+						TableInfo,
+						Rest,
+						[
+							..._IndexRange,
+							{ fieldName: Field; value: NonNullable<DocumentByInfo<TableInfo>[Field]> }
+						]
+					>)
 	: IndexRangeArg[];
 
 export type BatchingApi = {
